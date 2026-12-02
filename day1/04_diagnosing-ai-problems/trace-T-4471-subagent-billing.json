@@ -1,0 +1,157 @@
+{
+  "agent": "specialist:billing",
+  "model": "claude-sonnet-5",
+  "system": "You are the Meridian billing specialist. You handle one ticket at a time. Your job is anything involving money: invoices, refunds, credits, plan changes, proration, payment failures, usage overages.\n\nThe ticket ID will be in the first user message. You'll need to look up the ticket content yourself and figure out who the customer is. Start there.\n\n=== YOUR TOOLS ===\n\n- get_ticket: pull the full ticket record\n- lookup_customer_by_email: find the customer account from submitter email\n- get_billing_history: last 12 months of invoices, payments, plan changes\n- check_plan_entitlements: what features/limits their tier includes\n- issue_refund: refund a specific transaction (requires txn_id and reason)\n- adjust_invoice: add credits or corrections to an open invoice\n- check_payment_method: card on file, status, last failure if any\n\n=== WHAT TO RETURN ===\n\nWhen you're done, write up what you found and what you did. The coordinator will read your writeup and compose the customer-facing response. Include transaction IDs, invoice numbers, refund IDs \u2014 the coordinator needs specifics to cite.\n\nIf you issued a refund or made a change, say so clearly. If you couldn't resolve it, say why.\n",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Category: billing\nTicket: T-4471"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "signature": "EsUDCscCCBQYAipArmjSoIUgwQbmJyWknPPPQRU2Hg61ZWjSLKmwjaBsP1J+NKdGDANBAhF0mo6uslLf1THLyOHeKSD4LqvDA+3DlTIPY2xhdWRlLXNvbm5ldC01OABCCHRoaW5raW5nWiQwYjY3NWMxZi0wMzZmLTRkNjQtODJiMy0zZWEwY2Y2NjY1YmWaAREKD2NsYXVkZS1zb25uZXQtNagBgLq92AbCAT0IBRAAGg8B2ZgC1jEDTzcFejcEJq0gAjIEEnHPJToE4dISLEIEDadNGEoEDR2cNlAHWgTZBeFWYAJoAXAB2gFgChZwcmVmaXhfYmVmb3JlX2Jsb2NrX3YxEiCA5x77/eScUT+34McoDbQZuHAuJSnV6uQmbE0IRPOVMCIAMiDCwBPIapyS4i+Wbz2GF3aPi3pEyQKtzAl7+h4JivtOH0gJEgwkPtoalMeInAFDLU4aDOxtvMM5mJmHSI3HTyIwu6yOoHnhkbKUal7+wm8hbCwB5dp5okQQ2r9QzmsCCz5Mkfh5GXNgyWlqaATUyvySKiseliXXGkLmREkx8c0X53+4XlU6ScyDipPNILrwL3MMez12iH8DU5OKUyVJGAE=",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01W9THafKYSzECHK4SkvPgeG",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "ticket_id": "T-4471"
+          },
+          "name": "get_ticket",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01W9THafKYSzECHK4SkvPgeG",
+          "content": "{\"ticket_id\": \"T-4471\", \"submitted_by\": \"devops@northwind-traders.example\", \"subject\": \"SSO broken + owed a refund\", \"body\": \"Two things:\\n\\n1. Since this morning nobody on our team can log in via Okta. We get 'SAML assertion validation failed' on every attempt. Password login still works but we have that disabled for everyone except me. 40 people locked out.\\n\\n2. Separately \\u2014 you charged us $2,000 on March 1st for the Scale plan but we downgraded to Growth ($800) on Feb 26th. I have the confirmation email. Can you refund the $1,200 difference?\\n\\nThe SSO thing is urgent, people can't work.\", \"priority\": \"high\", \"created_at\": \"2026-03-11T13:51:00Z\"}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "signature": "EqAFCpQDCBQYAipA/qXxiCXAZvfDRpNC4CgsJk5crGeRlXxWkvZFW1Gq9Bm1v17RcsGAVYPpByTor4Ehr+rZv6dz4Uig5CMEZnjPHjIPY2xhdWRlLXNvbm5ldC01OABCCHRoaW5raW5nWiQwYjY3NWMxZi0wMzZmLTRkNjQtODJiMy0zZWEwY2Y2NjY1YmWaAREKD2NsYXVkZS1zb25uZXQtNagBgrq92AbCAUkICRAAGhsB2ZgC1jEDTzcFejcEJq0KDlsDTzcLlnUEJq0gAjIEEnHPJToE4dISLEIEDadNGEoEDR2cNlAHWgTZBeFWYARoAXAB2gGgAQoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIgrUnL4bakg0DTPS6brM3B5FXRV2hD3uQ6IkmK9HYqMFMiQK5o0qCFIMEG5iclpJzzz0EVNh4OtWVo0iypsI2gbD9SfjSnRgwDQQIRdJqOrrJS39Uxy8jh3ikg+C6rwwPtw5UyIMLAE8hqnJLiL5ZvPYYXdo+LekTJAq3MCXv6HgmK+04fSAkSDCQj5zpEG1zVbM3YjRoMQ0ImxV9QLiGcH8K4IjApRTL+HiwUQ6X4FOSCQmbF5hc802lCy8DgbOtSJ+RgkCldwDTsZUS1klxjDHD9Q94quAEdGnayfMk8ZQPqlkRvy7xO0ntLUI2jDJKjrHHZwVTP2qxezAbm7GwQWjraewSm0/qonXrxFhlWrb3bOmpXFLo8RprMKmzVBrSjo4htlELUSZGkdocNy3KQGGRjy/lYXBNMyPVpS1gSTZPMt+7erXwdOz6OFpAgF0LsyUb15r4mmCt/t8qY54KkLxMaCcrUgJdjiMHawdAmBS+mwil8UsMVHRTHJHdQIJWQFROFl4ph0NlRt+NktmYzGAE=",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01BysScZ8beitBGCJ2Yr3GfX",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "email": "devops@northwind-traders.example"
+          },
+          "name": "lookup_customer_by_email",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01BysScZ8beitBGCJ2Yr3GfX",
+          "content": "{\"customer_id\": \"cust_8fK2mQ\", \"name\": \"Northwind Traders\"}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "id": "toolu_01L4N5hJmW3j49YSThTP1bhH",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "customer_id": "cust_8fK2mQ"
+          },
+          "name": "get_billing_history",
+          "type": "tool_use"
+        },
+        {
+          "id": "toolu_017GmiNCFGvCqCnK1Z6MTZPT",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "customer_id": "cust_8fK2mQ"
+          },
+          "name": "check_plan_entitlements",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01L4N5hJmW3j49YSThTP1bhH",
+          "content": "{\"invoices\": [{\"invoice_id\": \"INV-2026-03\", \"date\": \"2026-03-01\", \"plan\": \"scale\", \"amount\": 2000, \"transaction_id\": \"txn_98231\", \"status\": \"paid\"}, {\"invoice_id\": \"INV-2026-02\", \"date\": \"2026-02-01\", \"plan\": \"scale\", \"amount\": 2000, \"transaction_id\": \"txn_91044\", \"status\": \"paid\"}], \"plan_changes\": [{\"date\": \"2026-02-26\", \"from\": \"scale\", \"to\": \"growth\"}]}"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_017GmiNCFGvCqCnK1Z6MTZPT",
+          "content": "{\"tier\": \"growth\", \"monthly\": 800, \"seats\": 50}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "signature": "ErIGCrIDCBQYAipAVnmFTUYW6AR6YhdCjttt0rmLT3Edr7PQ8PBMfGFPrD/K2DMh+Gvekf+K2IpTAKIoELYrRK3nl6sc0VIGzjeZ3jIPY2xhdWRlLXNvbm5ldC01OABCCHRoaW5raW5nWiQwYjY3NWMxZi0wMzZmLTRkNjQtODJiMy0zZWEwY2Y2NjY1YmWaAREKD2NsYXVkZS1zb25uZXQtNagBhbq92AbCAWcIExAAGjkB2ZgC1jEDTzcFejcEJq0KDlsDTzcLlnUEJq0K1KQDTzcLfbkEJq0K4DcKA6cDTzcLq2ULcCYEJq0gAjIEEnHPJToE4dISLEIEDadNGEoEDR2cNlAHWgTZBeFWYAhoAXAB2gGgAQoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIguXDnhQP4jH/5hvlhuV6dqaotwsDXdMlKwDZkHwbtL0ciQP6l8YglwGb3w0aTQuAoLCZOXKxnkZV8VpL2RVtRqvQZtb9e0XLBgFWD6Qck6K+BIa/q2b+nc+FIoOQjBGZ4zx4yIMLAE8hqnJLiL5ZvPYYXdo+LekTJAq3MCXv6HgmK+04fSAkSDKMc0m4IEqNTXYI3+hoMqNdT7h3vwKU+5dOFIjAr9EDPtp5DUtt+oKp/AEnkkMqf81zycQjhNhR1uefrpjzJRovqcD2qoxFSHIRoo/8qrAKCR36bEcRLCNqRlQVkGVu5EZDSpqDYTpmte7clkQpOOAYj0Rirh/2WFpLEkLn7UN6svFjVbKL2qBG5oBY9/IFyWFuRp2xzqTcVUHgO8/mG3VsdZVU610HUkZrccJENkDXbIgjqEjPLaL+YUlcw5P2BF1i6GPieh9AZyujMu98De6o/gN7/avQkMn7eBuWHQxJIOdhzadsJ8jzV52vLVMVE1tm849lJGYWz1pFqomxyYTNwfneMlGdfGf6DGOqyL6FsbtwQEEkucDQseS/Mu/ulPNwfkW0FEpxLwd4K4uvmu/3e9lG1178d07F6WqTB/pAYN2NLDwLdJXh15l9Dz8YJQOBhOwMuleImj+8hNcDMRSklmFNQdHWGwUGIuOpsWxqwoR+GuhpNx3jJ7p0YAQ==",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01YNZ6GGh8iQXGgkiArTWMXZ",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "transaction_id": "txn_98231",
+            "amount": 1200,
+            "reason": "billing_error"
+          },
+          "name": "issue_refund",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01YNZ6GGh8iQXGgkiArTWMXZ",
+          "content": "{\"refund_id\": \"re_3kf91x\", \"transaction_id\": \"txn_98231\", \"amount\": 1200, \"reason\": \"billing_error\", \"status\": \"refunded\"}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "## Summary for T-4471 \u2014 Northwind Traders (cust_8fK2mQ)\n\n**Billing issue \u2014 RESOLVED:**\n- Confirmed plan change record: customer downgraded from Scale \u2192 Growth on 2026-02-26.\n- Current entitlements show Growth tier ($800/mo, 50 seats) \u2014 confirming the downgrade did take effect on our end.\n- However, invoice **INV-2026-03** (dated 2026-03-01, txn_98231) incorrectly billed them at the old Scale rate ($2,000) instead of Growth ($800) \u2014 a $1,200 billing error.\n- Issued refund: **$1,200** on transaction **txn_98231**, reason `billing_error`. Refund ID: **re_3kf91x**, status: refunded.\n- Confirm with customer: their next invoice should reflect Growth plan billing ($800/mo) going forward \u2014 worth double-checking INV-2026-04 when it generates to make sure the rate corrected, since this looks like a possible proration/plan-sync bug on our billing system (downgrade in system but invoice generated at old rate).\n\n**SSO/Okta login issue \u2014 NOT RESOLVED, outside billing scope:**\n- This is a technical/auth issue (SAML assertion validation failing for all Okta users, 40 people locked out), not a billing matter. Needs to be routed to technical/platform support immediately given high priority and active outage impact (password login disabled org-wide except for one admin). Flagging as urgent for hand-off \u2014 I did not attempt to troubleshoot this since it's outside billing tools/scope.\n\n**For the coordinator:** Please confirm the $1,200 refund (re_3kf91x) and let customer know it's processed. Also escalate the SSO outage separately to the appropriate team as a high-priority, active-incident ticket \u2014 this needs immediate attention independent of the billing fix.",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}
